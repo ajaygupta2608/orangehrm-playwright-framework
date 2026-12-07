@@ -21,6 +21,11 @@ export abstract class BasePage {
     return this.page.locator('.oxd-topbar-header-breadcrumb');
   }
 
+  /** A popup containing this text, e.g. toastWithText('Successfully Saved') */
+  toastWithText(text: string): Locator {
+    return this.toast.filter({ hasText: text });
+  }
+
   /** Waits until no spinner is visible */
   async waitForLoaders(): Promise<void> {
     await expect(this.spinners).toHaveCount(0, { timeout: 20_000 });

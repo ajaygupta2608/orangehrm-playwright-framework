@@ -2,20 +2,31 @@ import { test as base, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page';
 import { DashboardPage } from '../pages/dashboard.page';
 import { AdminUsersPage } from '../pages/admin-users.page';
+import { PimEmployeeListPage } from '../pages/pim-employee-list.page';
+import { PimAddEmployeePage } from '../pages/pim-add-employee.page';
+import { PimEmployeeDetailsPage } from '../pages/pim-employee-details.page';
 import { buildNewUser, type NewUserData } from '../test-data/users';
+import { buildNewEmployee, type NewEmployeeData } from '../test-data/employees';
 import { logger } from '../utils/logger';
 
 interface PageFixtures {
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
   adminUsersPage: AdminUsersPage;
+  employeeListPage: PimEmployeeListPage;
+  addEmployeePage: PimAddEmployeePage;
+  employeeDetailsPage: PimEmployeeDetailsPage;
 }
 
 interface DataFixtures {
-  /** Usernames a test created. They are deleted automatically after the test. */
+  /** Admin users a test created. Deleted automatically after the test. */
   trackedUsers: string[];
-  /** A brand-new user, already created through the UI, ready to use. */
+  /** A brand-new Admin user, already created through the UI. */
   createdUser: NewUserData;
+  /** Employee Ids a test created. Deleted automatically after the test. */
+  trackedEmployees: string[];
+  /** A brand-new employee, already created. The test starts on the Employee List. */
+  createdEmployee: NewEmployeeData;
 }
 
 export const test = base.extend<PageFixtures & DataFixtures>({
@@ -28,17 +39,26 @@ export const test = base.extend<PageFixtures & DataFixtures>({
   adminUsersPage: async ({ page }, use) => {
     await use(new AdminUsersPage(page));
   },
+  employeeListPage: async ({ page }, use) => {
+    await use(new PimEmployeeListPage(page));
+  },
+  addEmployeePage: async ({ page }, use) => {
+    await use(new PimAddEmployeePage(page));
+  },
+  employeeDetailsPage: async ({ page }, use) => {
+    await use(new PimEmployeeDetailsPage(page));
+  },
 
+  // ----------------------------------------------------------- Admin users
   trackedUsers: async ({ adminUsersPage }, use) => {
     const usernames: string[] = [];
     await use(usernames); // the test runs here
 
-    // Cleanup: runs after the test, even if the test failed
     for (const username of usernames) {
       try {
         await adminUsersPage.deleteIfExists(username);
       } catch (error) {
-        logger.warn(`Cleanup failed for ${username}: ${String(error)}`);
+        logger.warn(`Cleanup failed for user ${username}: ${String(error)}`);
       }
     }
   },
@@ -50,6 +70,32 @@ export const test = base.extend<PageFixtures & DataFixtures>({
     await adminUsersPage.addUser(user);
     await expect(page).toHaveURL(/\/admin\/viewSystemUsers/, { timeout: 45_000 });
     await use(user);
+  },
+
+  // ----------------------------------------------------------- PIM employees
+  trackedEmployees: async ({ employeeListPage }, use) => {
+    const employeeIds: string[] = [];
+    await use(employeeIds); // the test runs here
+
+    for (const employeeId of employeeIds) {
+      try {
+        await employeeListPage.deleteIfExists(employeeId);
+      } catch (error) {
+        logger.warn(`Cleanup failed for employee ${employeeId}: ${String(error)}`);
+      }
+    }
+  },
+
+  createdEmployee: async ({ addEmployeePage, employeeListPage, trackedEmployees, page }, use) => {
+    const employee = buildNewEmployee();
+    trackedEmployees.push(employee.employeeId); // register first
+    await addEmployeePage.goto();
+    await addEmployeePage.addEmployee(employee);
+    await expect(page).toHaveURL(/\/pim\/viewPersonalDetails\/empNumber\/\d+/, {
+      timeout: 45_000,
+    });
+    await employeeListPage.goto(); // the test starts on the list, ready to search
+    await use(employee);
   },
 });
 

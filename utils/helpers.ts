@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { randomBytes, randomInt } from 'crypto';
 
 /**
  * Short random string, safe to use in parallel tests.
@@ -22,4 +22,14 @@ export function uniqueUsername(prefix = 'qa_user'): string {
  */
 export function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Unique Employee Id. OrangeHRM allows at most 10 characters,
+ * so we use 7 digits from the clock plus 3 random digits.
+ */
+export function uniqueEmployeeId(): string {
+  const time = (Date.now() % 10_000_000).toString().padStart(7, '0');
+  const rand = randomInt(0, 1000).toString().padStart(3, '0');
+  return `${time}${rand}`;
 }
