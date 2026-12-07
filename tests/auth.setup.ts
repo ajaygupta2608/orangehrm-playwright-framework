@@ -10,7 +10,7 @@ setup(
   'log in once and save the session',
   { tag: ['@smoke', '@regression'] },
   async ({ page, loginPage, dashboardPage }) => {
-    // Up to 3 attempts: each opens a fresh login page and waits for the Dashboard
+    // Repeat the whole login until it works (or 150s pass)
     await expect(async () => {
       logger.step('Opening the login page');
       await loginPage.goto();
