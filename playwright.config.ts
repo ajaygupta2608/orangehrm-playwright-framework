@@ -1,8 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { env } from './config/env';
-
-// Where the logged-in session is saved by auth.setup.ts
-export const STORAGE_STATE = 'playwright/.auth/admin.json';
+import { STORAGE_STATE } from './config/paths';
 
 // Tests that must start LOGGED OUT
 const LOGGED_OUT_TESTS = ['**/login/**/*.spec.ts', '**/session/**/*.spec.ts'];
