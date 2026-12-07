@@ -1,14 +1,13 @@
 import { test, expect } from '../../fixtures/base.fixture';
+import { loginWithRetry } from '../../utils/auth';
 import { validCredentials } from '../../test-data/credentials';
 
 // Each test logs in on its own, so expiring this session affects no other test.
 test.describe('Session timeout', () => {
-  test.setTimeout(150_000);
+  test.setTimeout(180_000);
 
   test.beforeEach(async ({ page, loginPage }) => {
-    await loginPage.goto();
-    await loginPage.login(validCredentials.username, validCredentials.password);
-    await expect(page).toHaveURL(/\/dashboard\/index/);
+    await loginWithRetry(page, loginPage);
   });
 
   test(

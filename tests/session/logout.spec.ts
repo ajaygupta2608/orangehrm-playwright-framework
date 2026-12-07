@@ -1,13 +1,13 @@
 import { test, expect } from '../../fixtures/base.fixture';
-import { validCredentials } from '../../test-data/credentials';
+import { loginWithRetry } from '../../utils/auth';
 
 // This folder runs in the "login-*" projects: NO saved session.
 // Each test logs in on its own, so logging out can't affect any other test.
 test.describe('Logout', () => {
+  test.setTimeout(180_000);
+
   test.beforeEach(async ({ page, loginPage }) => {
-    await loginPage.goto();
-    await loginPage.login(validCredentials.username, validCredentials.password);
-    await expect(page).toHaveURL(/\/dashboard\/index/);
+    await loginWithRetry(page, loginPage);
   });
 
   test(

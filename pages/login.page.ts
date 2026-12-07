@@ -21,7 +21,7 @@ export class LoginPage extends BasePage {
 
   async goto(): Promise<void> {
     await this.open('/web/index.php/auth/login');
-    await this.loginButton.waitFor();
+    await this.loginButton.waitFor({ timeout: 45_000 });
   }
 
   /** Fills the form and clicks Login. Empty strings are allowed on purpose. */

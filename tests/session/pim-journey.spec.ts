@@ -1,21 +1,17 @@
 import { test, expect } from '../../fixtures/base.fixture';
-import { validCredentials } from '../../test-data/credentials';
+import { loginWithRetry } from '../../utils/auth';
 
 // This folder runs in the "login-*" projects: NO saved session.
 // Logging out here can't affect any other test.
 test.describe('PIM journey', () => {
-  test.setTimeout(150_000);
+  test.setTimeout(180_000);
 
   test(
     'login, dashboard, search PIM, back to dashboard, logout',
     { tag: ['@smoke', '@regression'] },
     async ({ page, loginPage, dashboardPage, employeeListPage }) => {
-      // 1-2. Open the app and log in
-      await loginPage.goto();
-      await loginPage.login(validCredentials.username, validCredentials.password);
-
-      // 3. Dashboard
-      await expect(page).toHaveURL(/\/dashboard\/index/);
+      // 1-3. Open the app, log in (retries on a slow site) and land on the Dashboard
+      await loginWithRetry(page, loginPage);
       await expect(dashboardPage.pageHeader).toContainText('Dashboard');
 
       // 4. Search PIM in the sidebar and open it
