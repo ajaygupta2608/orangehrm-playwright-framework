@@ -28,7 +28,9 @@ export class LoginPage extends BasePage {
   async login(username: string, password: string): Promise<void> {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
-    await this.loginButton.click();
+    // noWaitAfter: don't block on the slow navigation. The test's own
+    // assertions (URL / banner) wait for the result instead.
+    await this.loginButton.click({ noWaitAfter: true });
   }
 
   /** The "Required" message that belongs to one specific field */

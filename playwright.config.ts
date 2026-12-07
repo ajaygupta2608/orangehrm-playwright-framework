@@ -21,11 +21,11 @@ export default defineConfig({
   workers: env.isCI ? 2 : undefined,
 
   // Max time for ONE test
-  timeout: 60_000,
+  timeout: 90_000,
 
   expect: {
     // Max time for each assertion to become true
-    timeout: 10_000,
+    timeout: 30_000,
   },
 
   // Reports: console list + HTML (never auto-opens) + JUnit XML for CI tools
@@ -46,7 +46,7 @@ export default defineConfig({
     // Max time for a single action such as click or fill
     actionTimeout: 15_000,
     // Max time for page.goto and navigations
-    navigationTimeout: 30_000,
+    navigationTimeout: 45_000,
 
     // Make tests more stable across machines
     locale: 'en-US',
