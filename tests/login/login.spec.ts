@@ -4,6 +4,8 @@ import { validCredentials, invalidLoginScenarios } from '../../test-data/credent
 // Split the data ONCE, outside the tests (no if/else inside tests)
 const bannerScenarios = invalidLoginScenarios.filter((s) => s.expected === 'invalid');
 const requiredScenarios = invalidLoginScenarios.filter((s) => s.expected === 'required');
+const smokeBannerScenarios = bannerScenarios.filter((s) => s.name === 'wrong password');
+const otherBannerScenarios = bannerScenarios.filter((s) => s.name !== 'wrong password');
 
 test.describe('Login page', () => {
   // Every test starts on a fresh login page
@@ -41,18 +43,27 @@ test.describe('Login page', () => {
   );
 
   // ---------------------------------------------------------------- negative: red banner
-  for (const scenario of bannerScenarios) {
-    // Only "wrong password" is smoke; the rest are regression only
-    const tags = scenario.name === 'wrong password' ? ['@smoke', '@regression'] : ['@regression'];
+  // "wrong password" is the one smoke scenario
+  for (const scenario of smokeBannerScenarios) {
+    test(
+      `invalid login: ${scenario.name}`,
+      { tag: ['@smoke', '@regression'] },
+      async ({ page, loginPage }) => {
+        await loginPage.login(scenario.username, scenario.password);
 
-    test(`invalid login: ${scenario.name}`, { tag: tags }, async ({ page, loginPage }) => {
+        await expect(loginPage.errorBanner).toHaveText('Invalid credentials');
+        await expect(page).toHaveURL(/\/auth\/login/);
+      },
+    );
+  }
+  for (const scenario of otherBannerScenarios) {
+    test(`invalid login: ${scenario.name}`, { tag: '@regression' }, async ({ page, loginPage }) => {
       await loginPage.login(scenario.username, scenario.password);
 
       await expect(loginPage.errorBanner).toHaveText('Invalid credentials');
       await expect(page).toHaveURL(/\/auth\/login/);
     });
   }
-
   // ---------------------------------------------------------------- negative: "Required" messages
   for (const scenario of requiredScenarios) {
     test(`invalid login: ${scenario.name}`, { tag: '@regression' }, async ({ page, loginPage }) => {
