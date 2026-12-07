@@ -46,6 +46,11 @@ export class AdminUsersPage extends BasePage {
     await this.waitForLoaders();
   }
 
+  /** A popup containing this text, e.g. toastWithText('Successfully Saved') */
+  toastWithText(text: string): Locator {
+    return this.toast.filter({ hasText: text });
+  }
+
   // ===================== SEARCH / RESET =====================
 
   async searchByUsername(username: string): Promise<void> {
@@ -105,9 +110,14 @@ export class AdminUsersPage extends BasePage {
     await this.selectEmployee(user.employeeSearchHint);
     await this.selectOption('Status', user.status);
     await this.fillField('Username', user.username);
-    await this.fillField('Password', user.password);
-    await this.fillField('Confirm Password', user.password);
-    await this.saveButton.click();
+    await this.fillPasswords(user.password, user.password);
+    await this.saveButton.click({ noWaitAfter: true });
+  }
+
+  /** Fills Password and Confirm Password (they can be different on purpose) */
+  async fillPasswords(password: string, confirmPassword: string): Promise<void> {
+    await this.fillField('Password', password);
+    await this.fillField('Confirm Password', confirmPassword);
   }
 
   /** Types a letter into "Employee Name" and picks the first suggestion */
@@ -139,7 +149,7 @@ export class AdminUsersPage extends BasePage {
     await this.selectOption('User Role', changes.role);
     await this.selectOption('Status', changes.status);
     await this.fillField('Username', changes.username);
-    await this.saveButton.click();
+    await this.saveButton.click({ noWaitAfter: true });
   }
 
   // ===================== DELETE =====================
@@ -150,5 +160,16 @@ export class AdminUsersPage extends BasePage {
       .filter({ has: this.page.locator('.bi-trash') })
       .click();
     await this.confirmDeleteButton.click();
+  }
+
+  /** Used by test cleanup: deletes the user only if it still exists. */
+  async deleteIfExists(username: string): Promise<void> {
+    await this.goto();
+    await this.searchByUsername(username);
+    if ((await this.rowFor(username).count()) === 0) {
+      return;
+    }
+    await this.deleteUser(username);
+    await expect(this.toastWithText('Successfully Deleted')).toBeVisible();
   }
 }

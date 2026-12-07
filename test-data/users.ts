@@ -22,7 +22,7 @@ export interface NewUserData {
 export function buildNewUser(overrides: Partial<NewUserData> = {}): NewUserData {
   return {
     username: uniqueUsername('qa_user'),
-    password: `Qa${uniqueSuffix().replace('-', '')}9`,
+    password: `Qa@${uniqueSuffix().replace('-', '')}9`,
     role: 'ESS',
     status: 'Enabled',
     employeeSearchHint: 'a',
