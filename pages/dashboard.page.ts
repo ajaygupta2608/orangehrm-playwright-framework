@@ -4,6 +4,10 @@ import { BasePage } from './base.page';
 export class DashboardPage extends BasePage {
   readonly sidebar: Locator;
   readonly sidebarSearch: Locator;
+  /** Every visible item in the left menu */
+  readonly menuItems: Locator;
+  /** The cards on the dashboard: Time at Work, My Actions, Quick Launch... */
+  readonly widgets: Locator;
   readonly userMenu: Locator;
   readonly logoutItem: Locator;
 
@@ -11,6 +15,9 @@ export class DashboardPage extends BasePage {
     super(page);
     this.sidebar = page.locator('.oxd-sidepanel');
     this.sidebarSearch = this.sidebar.getByPlaceholder('Search');
+    this.menuItems = this.sidebar.locator('.oxd-main-menu-item');
+    // Only the inner card (the outer grid cell shares the same class)
+    this.widgets = page.locator('.oxd-sheet.orangehrm-dashboard-widget');
     this.userMenu = page.locator('.oxd-userdropdown-tab');
     this.logoutItem = page.getByRole('menuitem', { name: 'Logout' });
   }
@@ -25,6 +32,11 @@ export class DashboardPage extends BasePage {
     return this.sidebar.getByRole('link', { name, exact: true });
   }
 
+  /** One dashboard card found by its title, e.g. widget('Quick Launch') */
+  widget(title: string): Locator {
+    return this.widgets.filter({ hasText: title });
+  }
+
   /** Types in the sidebar search box (it filters the menu items) */
   async searchSidebar(text: string): Promise<void> {
     await this.sidebarSearch.fill(text);
@@ -36,11 +48,12 @@ export class DashboardPage extends BasePage {
 
   /** Clicks a left-menu item, e.g. openMenu('Admin') */
   async openMenu(name: string): Promise<void> {
-    await this.menuLink(name).click();
+    // noWaitAfter: the demo site is slow, so the test's assertions do the waiting
+    await this.menuLink(name).click({ noWaitAfter: true });
   }
 
   async logout(): Promise<void> {
     await this.userMenu.click();
-    await this.logoutItem.click();
+    await this.logoutItem.click({ noWaitAfter: true });
   }
 }
