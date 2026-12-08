@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
 
 export class DashboardPage extends BasePage {
@@ -37,9 +37,11 @@ export class DashboardPage extends BasePage {
     return this.widgets.filter({ hasText: title });
   }
 
-  /** Types in the sidebar search box (it filters the menu items) */
+  /** Types in the sidebar search box and waits until the menu is filtered. */
   async searchSidebar(text: string): Promise<void> {
     await this.sidebarSearch.fill(text);
+    // The filter is applied after a short delay: wait for the matching item
+    await expect(this.menuLink(text)).toBeVisible();
   }
 
   async clearSidebarSearch(): Promise<void> {
@@ -48,8 +50,10 @@ export class DashboardPage extends BasePage {
 
   /** Clicks a left-menu item, e.g. openMenu('Admin') */
   async openMenu(name: string): Promise<void> {
+    const link = this.menuLink(name);
+    await expect(link).toBeVisible();
     // noWaitAfter: the demo site is slow, so the test's assertions do the waiting
-    await this.menuLink(name).click({ noWaitAfter: true });
+    await link.click({ noWaitAfter: true });
   }
 
   async logout(): Promise<void> {

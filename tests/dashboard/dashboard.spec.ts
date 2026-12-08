@@ -31,7 +31,7 @@ test.describe('Dashboard and sidebar search', () => {
     'sidebar search for "Admin" shows only Admin',
     { tag: ['@smoke', '@regression'] },
     async ({ dashboardPage }) => {
-      await dashboardPage.searchSidebar('Admin');
+      await dashboardPage.sidebarSearch.fill('admin');
 
       await expect(dashboardPage.menuItems).toHaveCount(1);
       await expect(dashboardPage.menuLink('Admin')).toBeVisible();
@@ -43,7 +43,7 @@ test.describe('Dashboard and sidebar search', () => {
     'sidebar search ignores upper/lower case',
     { tag: '@regression' },
     async ({ dashboardPage }) => {
-      await dashboardPage.searchSidebar('admin');
+      await dashboardPage.sidebarSearch.fill('admin');
 
       await expect(dashboardPage.menuLink('Admin')).toBeVisible();
       await expect(dashboardPage.menuItems).toHaveCount(1);
@@ -54,7 +54,7 @@ test.describe('Dashboard and sidebar search', () => {
     'sidebar search with no match shows no items',
     { tag: '@regression' },
     async ({ dashboardPage }) => {
-      await dashboardPage.searchSidebar('zzzzqqq');
+      await dashboardPage.sidebarSearch.fill('zzzzqqq');
 
       await expect(dashboardPage.menuItems).toHaveCount(0);
     },
