@@ -66,9 +66,14 @@ export const test = base.extend<PageFixtures & DataFixtures>({
   createdUser: async ({ adminUsersPage, trackedUsers, page }, use) => {
     const user = buildNewUser();
     trackedUsers.push(user.username); // register first, so cleanup always happens
-    await adminUsersPage.goto();
-    await adminUsersPage.addUser(user);
-    await expect(page).toHaveURL(/\/admin\/viewSystemUsers/, { timeout: 45_000 });
+
+    // Retry the whole creation if the slow demo site stalls on Save
+    await expect(async () => {
+      await adminUsersPage.goto();
+      await adminUsersPage.addUser(user);
+      await expect(page).toHaveURL(/\/admin\/viewSystemUsers/, { timeout: 30_000 });
+    }).toPass({ timeout: 120_000 });
+
     await use(user);
   },
 

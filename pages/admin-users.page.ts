@@ -98,7 +98,8 @@ export class AdminUsersPage extends BasePage {
   // ===================== ADD =====================
 
   async clickAdd(): Promise<void> {
-    await this.addButton.click();
+    await this.waitForLoaders();
+    await this.addButton.click({ timeout: 45_000 });
     await this.saveButton.waitFor();
     await this.waitForLoaders();
   }

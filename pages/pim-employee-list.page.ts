@@ -49,6 +49,14 @@ export class PimEmployeeListPage extends BasePage {
     await this.waitForLoaders();
   }
 
+  /** Searches and retries until the row shows up (used right after creating data). */
+  async searchByIdUntilFound(employeeId: string): Promise<void> {
+    await expect(async () => {
+      await this.searchById(employeeId);
+      await expect(this.rowFor(employeeId)).toHaveCount(1, { timeout: 8_000 });
+    }).toPass({ timeout: 60_000 });
+  }
+
   /** Types a name and picks the matching suggestion from the autocomplete list. */
   async searchByName(name: string): Promise<void> {
     const input = this.field('Employee Name', this.searchPanel).locator('input');
