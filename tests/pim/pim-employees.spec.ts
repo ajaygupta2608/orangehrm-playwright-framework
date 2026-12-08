@@ -98,7 +98,7 @@ test.describe('PIM > Employee List', () => {
       await expect(employeeListPage.tableRows).toHaveCount(1);
 
       // Our new employee has no employment status, so this filter hides it
-      await employeeListPage.searchByEmploymentStatus('Full-Time Permanent');
+      await employeeListPage.searchByFirstEmploymentStatus();
 
       await expect(employeeListPage.noRecordsMessage).toBeVisible();
       await expect(employeeListPage.rowFor(createdEmployee.employeeId)).toHaveCount(0);
@@ -125,7 +125,7 @@ test.describe('PIM > Employee List', () => {
     { tag: '@regression' },
     async ({ employeeListPage, createdEmployee }) => {
       await employeeListPage.searchById(createdEmployee.employeeId);
-      await employeeListPage.searchByEmploymentStatus('Full-Time Permanent');
+      await employeeListPage.searchByFirstEmploymentStatus();
 
       await employeeListPage.reset();
 

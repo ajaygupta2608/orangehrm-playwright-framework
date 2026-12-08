@@ -67,10 +67,15 @@ export class PimEmployeeListPage extends BasePage {
     await this.waitForLoaders();
   }
 
-  async searchByEmploymentStatus(status: string): Promise<void> {
-    await this.selectOption('Employment Status', status, this.searchPanel);
+  /** Picks the first real option in "Employment Status" and returns its text. */
+  async searchByFirstEmploymentStatus(): Promise<string> {
+    await this.field('Employment Status', this.searchPanel).locator('.oxd-select-text').click();
+    const option = this.page.getByRole('option').nth(1); // nth(0) is "-- Select --"
+    const name = (await option.innerText()).trim();
+    await option.click();
     await this.searchButton.click();
     await this.waitForLoaders();
+    return name;
   }
 
   /** "Include" dropdown: Current Employees Only / Current and Past Employees / Past Employees Only */
