@@ -6,6 +6,8 @@
 
 A UI test automation framework for the [OrangeHRM demo site](https://opensource-demo.orangehrmlive.com), built with **Playwright** and **TypeScript** using the **Page Object Model**. It runs on Chromium, Firefox and WebKit, and is ready for CI/CD with GitHub Actions.
 
+![Full run, all browsers](docs/ci-success-full.png)
+
 ![CI success](docs/ci-success.png)
 
 ## Table of Contents
