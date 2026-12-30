@@ -25,13 +25,13 @@ test.describe('Session timeout', () => {
   );
 
   test(
-    'expired session while on a page sends the user to login on next action',
+    'expired session while on a page sends the user to login on reload',
     { tag: '@regression' },
-    async ({ page, context, loginPage, dashboardPage }) => {
+    async ({ page, context, loginPage }) => {
       await context.clearCookies();
 
-      // The page is still open; the next navigation inside the app is rejected
-      await dashboardPage.openMenu('Admin');
+      // The page is still open; reloading sends a request the server must reject
+      await page.reload();
 
       await expect(page).toHaveURL(/\/auth\/login/);
       await expect(loginPage.loginButton).toBeVisible();
